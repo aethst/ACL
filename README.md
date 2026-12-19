@@ -1,6 +1,7 @@
 # ACL — Material You Minecraft Launcher
 
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
+[![Build](https://github.com/aethst/ACL/actions/workflows/build.yml/badge.svg)](https://github.com/aethst/ACL/actions/workflows/build.yml)
 
 > 开源仓库：<https://github.com/aethst/ACL> ｜ 许可证：GNU GPL v3.0（GPL-3.0-only）
 

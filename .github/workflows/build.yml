@@ -1,0 +1,35 @@
+name: Build
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 11
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: Restore
+        run: dotnet restore ACL.csproj
+
+      - name: Build
+        run: dotnet build ACL.csproj -c Release --no-restore
+
+      - name: Publish (win-x64, self-contained)
+        run: dotnet publish ACL.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=false -p:DebugType=None -p:DebugSymbols=false -o publish-folder
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ACL-win-x64
+          path: publish-folder
+          retention-days: 14
