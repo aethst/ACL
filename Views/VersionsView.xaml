@@ -1,0 +1,263 @@
+<UserControl x:Class="ACL.Views.VersionsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:services="clr-namespace:ACL.Services"
+             Background="Transparent">
+    <Grid Margin="24,4,24,6">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Grid Margin="2,0,0,16">
+            <StackPanel>
+                <TextBlock Text="{Binding [VersionsTitle], Source={x:Static services:Loc.Instance}}"
+                           Style="{StaticResource DisplayText}"/>
+                <TextBlock Text="{Binding [VersionsSubtitle], Source={x:Static services:Loc.Instance}}"
+                           Style="{StaticResource SubtitleText}" Margin="0,2,0,0"/>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                <Button Style="{StaticResource TonalButton}" Click="Refresh_Click" Padding="14,8">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE72C;" FontFamily="{StaticResource IconFont}" FontSize="13"
+                                   VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding [Refresh], Source={x:Static services:Loc.Instance}}"
+                                   FontSize="12" Margin="7,0,0,0" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+                <Button Style="{StaticResource IconButton}" Click="OpenFolder_Click" Margin="6,0,0,0"
+                        ToolTip="{Binding [OpenFolder], Source={x:Static services:Loc.Instance}}">
+                    <TextBlock Text="&#xE838;" FontFamily="{StaticResource IconFont}" FontSize="16"/>
+                </Button>
+            </StackPanel>
+        </Grid>
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="16"/>
+                <ColumnDefinition Width="318"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Version list -->
+            <Grid Grid.Column="0">
+                <ListBox x:Name="VersionList" Background="Transparent" BorderThickness="0"
+                         ItemContainerStyle="{StaticResource M3ListItem}"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                         SelectionChanged="VersionList_SelectionChanged">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="46"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <Border x:Name="TypeIcon" Width="44" Height="44" CornerRadius="14"
+                                        Background="{DynamicResource SurfaceContainerHighestBrush}">
+                                    <TextBlock x:Name="TypeGlyph" Text="&#xE8F1;" FontFamily="{StaticResource IconFont}"
+                                               FontSize="19" Foreground="{DynamicResource OnSurfaceVariantBrush}"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <StackPanel Grid.Column="1" Margin="12,1,8,1" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Id}" FontSize="15" FontWeight="SemiBold"
+                                               TextTrimming="CharacterEllipsis"/>
+                                    <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                        <Border x:Name="TypeChip" CornerRadius="7" Padding="7,2"
+                                                Background="{DynamicResource SurfaceContainerHighestBrush}">
+                                            <TextBlock x:Name="TypeChipText" Text="{Binding TypeText}" FontSize="9.5"
+                                                       FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource OnSurfaceVariantBrush}"/>
+                                        </Border>
+                                        <TextBlock Text="{Binding ModifiedText}" FontSize="9.5" Margin="9,0,0,0"
+                                                   VerticalAlignment="Center"
+                                                   Foreground="{DynamicResource OnSurfaceVariantBrush}"/>
+                                    </StackPanel>
+                                </StackPanel>
+                                <TextBlock Grid.Column="2" Text="&#xE76C;" FontFamily="{StaticResource IconFont}"
+                                           FontSize="11" VerticalAlignment="Center"
+                                           Foreground="{DynamicResource OutlineBrush}"/>
+                            </Grid>
+                            <DataTemplate.Triggers>
+                                <DataTrigger Binding="{Binding Type}" Value="release">
+                                    <Setter TargetName="TypeIcon" Property="Background" Value="{DynamicResource PrimaryContainerBrush}"/>
+                                    <Setter TargetName="TypeGlyph" Property="Foreground" Value="{DynamicResource OnPrimaryContainerBrush}"/>
+                                    <Setter TargetName="TypeChip" Property="Background" Value="{DynamicResource PrimaryContainerBrush}"/>
+                                    <Setter TargetName="TypeChipText" Property="Foreground" Value="{DynamicResource OnPrimaryContainerBrush}"/>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Type}" Value="snapshot">
+                                    <Setter TargetName="TypeIcon" Property="Background" Value="{DynamicResource SecondaryContainerBrush}"/>
+                                    <Setter TargetName="TypeGlyph" Property="Foreground" Value="{DynamicResource OnSecondaryContainerBrush}"/>
+                                    <Setter TargetName="TypeChip" Property="Background" Value="{DynamicResource SecondaryContainerBrush}"/>
+                                    <Setter TargetName="TypeChipText" Property="Foreground" Value="{DynamicResource OnSecondaryContainerBrush}"/>
+                                </DataTrigger>
+                            </DataTemplate.Triggers>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+
+                <StackPanel x:Name="EmptyPanel" VerticalAlignment="Center" HorizontalAlignment="Center"
+                            Visibility="Collapsed">
+                    <Border Width="74" Height="74" CornerRadius="24"
+                            Background="{DynamicResource SurfaceContainerHighBrush}" HorizontalAlignment="Center">
+                        <TextBlock Text="&#xE8F1;" FontFamily="{StaticResource IconFont}" FontSize="30"
+                                   Foreground="{DynamicResource OutlineBrush}"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <TextBlock Text="{Binding [ScanEmpty], Source={x:Static services:Loc.Instance}}"
+                               Style="{StaticResource SubtitleText}" TextAlignment="Center"
+                               TextWrapping="Wrap" MaxWidth="260" Margin="0,16,0,0"/>
+                </StackPanel>
+            </Grid>
+
+            <!-- Detail / account panel -->
+            <Border Grid.Column="2" Style="{StaticResource M3Card}" Padding="18,14">
+                <Grid>
+                    <StackPanel x:Name="DetailEmpty" VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <Border Width="62" Height="62" CornerRadius="20"
+                                Background="{DynamicResource SecondaryContainerBrush}"
+                                HorizontalAlignment="Center">
+                            <TextBlock Text="&#xE7B8;" FontFamily="{StaticResource IconFont}" FontSize="24"
+                                       Foreground="{DynamicResource OnSecondaryContainerBrush}"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <TextBlock Text="{Binding [SelectVersion], Source={x:Static services:Loc.Instance}}"
+                                   FontSize="15" FontWeight="SemiBold" TextAlignment="Center" Margin="0,14,0,0"/>
+                        <TextBlock Text="{Binding [SelectVersionHint], Source={x:Static services:Loc.Instance}}"
+                                   Style="{StaticResource SubtitleText}" TextAlignment="Center"
+                                   TextWrapping="Wrap" MaxWidth="220" Margin="0,6,0,0"/>
+                    </StackPanel>
+
+                    <ScrollViewer x:Name="DetailScroll" VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Disabled" Visibility="Collapsed">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <Border x:Name="DetailIcon" Width="46" Height="46" CornerRadius="14"
+                                        Background="{DynamicResource PrimaryContainerBrush}">
+                                    <TextBlock Text="&#xE8F1;" FontFamily="{StaticResource IconFont}" FontSize="20"
+                                               Foreground="{DynamicResource OnPrimaryContainerBrush}"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <StackPanel VerticalAlignment="Center" Margin="12,0,0,0">
+                                    <TextBlock x:Name="DetailName" Text="—" FontSize="19" FontWeight="Bold"
+                                               TextTrimming="CharacterEllipsis" MaxWidth="210"/>
+                                    <Border x:Name="DetailTypeChip" CornerRadius="7" Padding="8,2" Margin="0,5,0,0"
+                                            HorizontalAlignment="Left"
+                                            Background="{DynamicResource PrimaryContainerBrush}">
+                                        <TextBlock x:Name="DetailTypeText" Text="—" FontSize="9.5" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource OnPrimaryContainerBrush}"/>
+                                    </Border>
+                                </StackPanel>
+                            </StackPanel>
+
+                            <TextBlock x:Name="DetailDates" Style="{StaticResource CaptionText}" Margin="0,8,0,0"/>
+
+                            <Border Style="{StaticResource Divider}"/>
+
+                            <TextBlock Text="{Binding [Path], Source={x:Static services:Loc.Instance}}"
+                                       Style="{StaticResource CaptionText}" FontWeight="SemiBold"/>
+                            <TextBlock x:Name="DetailPath" FontFamily="{StaticResource MonoFont}" FontSize="9.5"
+                                       Foreground="{DynamicResource OnSurfaceVariantBrush}" TextWrapping="Wrap"
+                                       Margin="0,4,0,0"/>
+
+                            <Border Style="{StaticResource Divider}"/>
+
+                            <Grid>
+                                <TextBlock Text="{Binding [CurrentAccount], Source={x:Static services:Loc.Instance}}"
+                                           Style="{StaticResource TitleText}" FontSize="14"/>
+                                <Button Style="{StaticResource TextButton}" HorizontalAlignment="Right"
+                                        Padding="6,2" Click="ManageAccount_Click"
+                                        Content="{Binding [ManageAccounts], Source={x:Static services:Loc.Instance}}"
+                                        FontSize="10"/>
+                            </Grid>
+                            <Border Background="{DynamicResource SurfaceContainerHighBrush}" CornerRadius="12"
+                                    Padding="9" Margin="0,7,0,0">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="36"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Border Width="36" Height="36" CornerRadius="18"
+                                            Background="{DynamicResource PrimaryContainerBrush}">
+                                        <TextBlock x:Name="DetailAccountInitial" Text="S" FontSize="15" FontWeight="Bold"
+                                                   Foreground="{DynamicResource OnPrimaryContainerBrush}"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <StackPanel Grid.Column="1" Margin="9,0,0,0" VerticalAlignment="Center">
+                                        <TextBlock x:Name="DetailAccountName" Text="Steve" FontSize="12"
+                                                   FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock x:Name="DetailAccountType" Text="—" FontSize="9.5"
+                                                   Foreground="{DynamicResource OnSurfaceVariantBrush}"/>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                            <TextBlock x:Name="DetailAccountUuid" FontFamily="{StaticResource MonoFont}"
+                                       FontSize="9" Foreground="{DynamicResource PrimaryBrush}"
+                                       TextWrapping="Wrap" Margin="2,6,0,0"/>
+
+                            <Border Style="{StaticResource Divider}"/>
+
+                            <Grid>
+                                <TextBlock Text="{Binding [MemoryTitle], Source={x:Static services:Loc.Instance}}"
+                                           Style="{StaticResource CaptionText}" FontWeight="SemiBold"/>
+                                <TextBlock x:Name="MemoryValue" Text="4096 MB" HorizontalAlignment="Right"
+                                           FontSize="11" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource PrimaryBrush}"/>
+                            </Grid>
+                            <Slider x:Name="MemorySlider" Minimum="512" Maximum="16384" SmallChange="512"
+                                    LargeChange="1024" TickFrequency="512" IsSnapToTickEnabled="True"
+                                    Margin="0,6,0,0" ValueChanged="MemorySlider_ValueChanged"
+                                    PreviewMouseLeftButtonUp="MemorySlider_Save"/>
+                            <Grid Margin="0,4,0,0">
+                                <TextBlock Text="512 MB" Style="{StaticResource CaptionText}" FontSize="9"/>
+                                <TextBlock Text="16 GB" Style="{StaticResource CaptionText}" FontSize="9"
+                                           HorizontalAlignment="Right"/>
+                            </Grid>
+
+                            <WrapPanel Margin="0,10,0,0">
+                                <Button x:Name="FabricButton" Style="{StaticResource TonalButton}"
+                                        Padding="12,7" Click="InstallFabric_Click">
+                                    <TextBlock Text="{Binding [InstallFabric], Source={x:Static services:Loc.Instance}}"
+                                               FontSize="11"/>
+                                </Button>
+                                <Button x:Name="ForgeButton" Style="{StaticResource TonalButton}"
+                                        Padding="12,7" Margin="6,0,0,0" Click="InstallForge_Click">
+                                    <TextBlock Text="{Binding [InstallForge], Source={x:Static services:Loc.Instance}}"
+                                               FontSize="11"/>
+                                </Button>
+                                <Button x:Name="NeoForgeButton" Style="{StaticResource TonalButton}"
+                                        Padding="10,7" Margin="6,0,0,0" Click="InstallNeoForge_Click">
+                                    <TextBlock Text="{Binding [InstallNeoForge], Source={x:Static services:Loc.Instance}}"
+                                               FontSize="11"/>
+                                </Button>
+                                <Button x:Name="QuiltButton" Style="{StaticResource TonalButton}"
+                                        Padding="12,7" Margin="6,0,0,0" Click="InstallQuilt_Click">
+                                    <TextBlock Text="{Binding [InstallQuilt], Source={x:Static services:Loc.Instance}}"
+                                               FontSize="11"/>
+                                </Button>
+                                <Button x:Name="DeleteVersionButton" Style="{StaticResource TonalButton}"
+                                        Padding="12,7" Margin="6,0,0,0" Click="DeleteVersion_Click">
+                                    <TextBlock Text="{Binding [DeleteVersion], Source={x:Static services:Loc.Instance}}"
+                                               FontSize="11"/>
+                                </Button>
+                            </WrapPanel>
+
+                            <Button x:Name="LaunchButton" Style="{StaticResource PrimaryButton}" Margin="0,12,0,0"
+                                    Padding="18,10" Click="Launch_Click">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE768;" FontFamily="{StaticResource IconFont}" FontSize="14"
+                                               VerticalAlignment="Center"/>
+                                    <TextBlock x:Name="LaunchText" Text="{Binding [Launch], Source={x:Static services:Loc.Instance}}"
+                                               Margin="8,0,0,0" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                            <TextBlock x:Name="LaunchStatus" Text="{Binding [LaunchReady], Source={x:Static services:Loc.Instance}}"
+                                       Style="{StaticResource CaptionText}" TextAlignment="Center"
+                                       Margin="0,5,0,0"/>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

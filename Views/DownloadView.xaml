@@ -1,0 +1,225 @@
+<UserControl x:Class="ACL.Views.DownloadView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:services="clr-namespace:ACL.Services"
+             Background="Transparent">
+    <Grid>
+    <Grid Margin="24,4,24,6">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Grid Margin="2,0,0,14">
+            <StackPanel>
+                <TextBlock Text="{Binding [DownloadTitle], Source={x:Static services:Loc.Instance}}"
+                           Style="{StaticResource DisplayText}"/>
+                <TextBlock Text="{Binding [DownloadSubtitle], Source={x:Static services:Loc.Instance}}"
+                           Style="{StaticResource SubtitleText}" Margin="0,2,0,0"/>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                <RadioButton x:Name="SourceBmcl" GroupName="dlsource" Style="{StaticResource SegmentedRadio}"
+                             Padding="10,6"
+                             Content="{Binding [DownloadSourceBmclapi], Source={x:Static services:Loc.Instance}}"
+                             Checked="Source_Checked"/>
+                <RadioButton x:Name="SourceOfficial" GroupName="dlsource" Style="{StaticResource SegmentedRadio}"
+                             Padding="10,6"
+                             Content="{Binding [DownloadSourceOfficial], Source={x:Static services:Loc.Instance}}"
+                             Checked="Source_Checked"/>
+                <Button Style="{StaticResource IconButton}" Click="ReloadManifest_Click" Margin="4,0,0,0"
+                        ToolTip="{Binding [Refresh], Source={x:Static services:Loc.Instance}}">
+                    <TextBlock Text="&#xE72C;" FontFamily="{StaticResource IconFont}" FontSize="15"/>
+                </Button>
+            </StackPanel>
+        </Grid>
+
+        <!-- Install progress -->
+        <Border x:Name="InstallCard" Grid.Row="1" Style="{StaticResource M3Card}" Padding="18,15"
+                Margin="0,0,0,12" Visibility="Collapsed">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <Grid>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE896;" FontFamily="{StaticResource IconFont}" FontSize="14"
+                                   Foreground="{DynamicResource PrimaryBrush}" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="InstallVersionText" Text="1.20.1" FontSize="14" FontWeight="SemiBold"
+                                   Margin="8,0,0,0" VerticalAlignment="Center"/>
+                        <Border Background="{DynamicResource PrimaryContainerBrush}" CornerRadius="7"
+                                Padding="8,2" Margin="10,0,0,0" VerticalAlignment="Center">
+                            <TextBlock x:Name="InstallPhaseText" Text="准备中" FontSize="9.5" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource OnPrimaryContainerBrush}"/>
+                        </Border>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <TextBlock x:Name="InstallPercentText" Text="0%" FontSize="13" FontWeight="Bold"
+                                   Foreground="{DynamicResource PrimaryBrush}" VerticalAlignment="Center"/>
+                        <Button Style="{StaticResource TextButton}" Click="CancelInstall_Click"
+                                Content="{Binding [Cancel], Source={x:Static services:Loc.Instance}}"
+                                FontSize="10" Padding="10,4" Margin="8,0,0,0"/>
+                    </StackPanel>
+                </Grid>
+                <ProgressBar x:Name="InstallProgress" Grid.Row="1" Margin="0,12,0,0" Value="0"/>
+                <Grid Grid.Row="2" Margin="0,8,0,0">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock x:Name="InstallStats" Text="0 / 0" Style="{StaticResource CaptionText}" FontSize="10"/>
+                        <TextBlock x:Name="InstallSpeed" Text="0 MB/s" Style="{StaticResource CaptionText}" FontSize="10"
+                                   Margin="14,0,0,0"/>
+                        <TextBlock x:Name="InstallCurrent" Text="" Style="{StaticResource CaptionText}" FontSize="9.5"
+                                   Margin="14,0,0,0" TextTrimming="CharacterEllipsis" MaxWidth="300"/>
+                    </StackPanel>
+                    <TextBlock x:Name="InstallTotal" Text="" HorizontalAlignment="Right"
+                               Style="{StaticResource CaptionText}" FontSize="10"/>
+                </Grid>
+            </Grid>
+        </Border>
+
+        <!-- Filters -->
+        <Grid Grid.Row="2" Margin="0,0,0,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="250"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <Grid>
+                <TextBox x:Name="SearchBox" TextChanged="SearchBox_TextChanged" Padding="36,9,12,9"/>
+                <TextBlock Text="&#xE721;" FontFamily="{StaticResource IconFont}" FontSize="13"
+                           Foreground="{DynamicResource OnSurfaceVariantBrush}"
+                           VerticalAlignment="Center" Margin="14,0,0,0" IsHitTestVisible="False"/>
+                <TextBlock x:Name="SearchHint" Text="{Binding [Search], Source={x:Static services:Loc.Instance}}"
+                           FontSize="12" Foreground="{DynamicResource OnSurfaceVariantBrush}"
+                           VerticalAlignment="Center" Margin="36,0,0,0" IsHitTestVisible="False"/>
+            </Grid>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="14,0,0,0" VerticalAlignment="Center">
+                <RadioButton x:Name="FilterAll" GroupName="filter" IsChecked="True" Style="{StaticResource SegmentedRadio}"
+                             Content="{Binding [All], Source={x:Static services:Loc.Instance}}"
+                             Checked="Filter_Checked"/>
+                <RadioButton x:Name="FilterRelease" GroupName="filter" Style="{StaticResource SegmentedRadio}"
+                             Content="{Binding [TypeRelease], Source={x:Static services:Loc.Instance}}"
+                             Checked="Filter_Checked"/>
+                <RadioButton x:Name="FilterSnapshot" GroupName="filter" Style="{StaticResource SegmentedRadio}"
+                             Content="{Binding [TypeSnapshot], Source={x:Static services:Loc.Instance}}"
+                             Checked="Filter_Checked"/>
+            </StackPanel>
+            <TextBlock x:Name="CountText" Grid.Column="2" VerticalAlignment="Center"
+                       Style="{StaticResource CaptionText}" FontSize="10"/>
+        </Grid>
+
+        <!-- Remote versions -->
+        <Grid Grid.Row="3">
+            <ListBox x:Name="RemoteList" Background="Transparent" BorderThickness="0"
+                     ItemContainerStyle="{StaticResource M3ListItem}"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="46"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <Border x:Name="RowIcon" Width="42" Height="42" CornerRadius="13"
+                                    Background="{DynamicResource SurfaceContainerHighestBrush}">
+                                <TextBlock x:Name="RowGlyph" Text="&#xE896;" FontFamily="{StaticResource IconFont}"
+                                           FontSize="17" Foreground="{DynamicResource OnSurfaceVariantBrush}"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <StackPanel Grid.Column="1" Margin="12,0,8,0" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding Id}" FontSize="14" FontWeight="SemiBold"
+                                           TextTrimming="CharacterEllipsis"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,5,0,0">
+                                    <Border x:Name="TypeChip" CornerRadius="6" Padding="7,2"
+                                            Background="{DynamicResource SurfaceContainerHighestBrush}">
+                                        <TextBlock x:Name="TypeText" Text="{Binding TypeText}" FontSize="9"
+                                                   Foreground="{DynamicResource OnSurfaceVariantBrush}"/>
+                                    </Border>
+                                    <TextBlock Text="{Binding DateText}" FontSize="9.5" Margin="9,0,0,0"
+                                               VerticalAlignment="Center"
+                                               Foreground="{DynamicResource OnSurfaceVariantBrush}"/>
+                                </StackPanel>
+                            </StackPanel>
+                            <Border x:Name="InstalledBadge" Grid.Column="2" Visibility="Collapsed"
+                                    Background="{DynamicResource SecondaryContainerBrush}" CornerRadius="10"
+                                    Padding="10,5" VerticalAlignment="Center" Margin="0,0,10,0">
+                                <TextBlock Text="{Binding [Installed], Source={x:Static services:Loc.Instance}}"
+                                           FontSize="9.5" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource OnSecondaryContainerBrush}"/>
+                            </Border>
+                            <Button x:Name="InstallBtn" Grid.Column="3" Style="{StaticResource TonalButton}"
+                                    Content="{Binding [Install], Source={x:Static services:Loc.Instance}}"
+                                    FontSize="10" Padding="14,7" VerticalAlignment="Center"
+                                    Click="Install_Click" Tag="{Binding}"/>
+                        </Grid>
+                        <DataTemplate.Triggers>
+                            <DataTrigger Binding="{Binding Type}" Value="release">
+                                <Setter TargetName="TypeChip" Property="Background" Value="{DynamicResource PrimaryContainerBrush}"/>
+                                <Setter TargetName="TypeText" Property="Foreground" Value="{DynamicResource OnPrimaryContainerBrush}"/>
+                                <Setter TargetName="RowIcon" Property="Background" Value="{DynamicResource PrimaryContainerBrush}"/>
+                                <Setter TargetName="RowGlyph" Property="Foreground" Value="{DynamicResource OnPrimaryContainerBrush}"/>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding Type}" Value="snapshot">
+                                <Setter TargetName="TypeChip" Property="Background" Value="{DynamicResource SecondaryContainerBrush}"/>
+                                <Setter TargetName="TypeText" Property="Foreground" Value="{DynamicResource OnSecondaryContainerBrush}"/>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding Installed}" Value="True">
+                                <Setter TargetName="InstallBtn" Property="Visibility" Value="Collapsed"/>
+                                <Setter TargetName="InstalledBadge" Property="Visibility" Value="Visible"/>
+                            </DataTrigger>
+                        </DataTemplate.Triggers>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+
+            <StackPanel x:Name="DownloadLoading" VerticalAlignment="Center" HorizontalAlignment="Center"
+                        Visibility="Collapsed">
+                <TextBlock Text="&#xE896;" FontFamily="{StaticResource IconFont}" FontSize="30"
+                           Foreground="{DynamicResource OutlineBrush}" HorizontalAlignment="Center"/>
+                <TextBlock x:Name="LoadingText" Text="{Binding [DownloadingManifest], Source={x:Static services:Loc.Instance}}"
+                           Style="{StaticResource SubtitleText}" Margin="0,12,0,0" HorizontalAlignment="Center"/>
+            </StackPanel>
+        </Grid>
+    </Grid>
+
+    <!-- Loader chooser overlay -->
+    <Grid x:Name="LoaderOverlay" Visibility="Collapsed" Panel.ZIndex="60">
+        <Border Background="{DynamicResource ScrimBrush}" Opacity="0.55"
+                MouseLeftButtonUp="CloseLoaderOverlay_MouseUp"/>
+        <Border Width="420" VerticalAlignment="Center" HorizontalAlignment="Center"
+                Background="{DynamicResource SurfaceContainerLowBrush}" CornerRadius="24"
+                BorderBrush="{DynamicResource OutlineVariantBrush}" BorderThickness="1"
+                Effect="{StaticResource CardShadow}" Padding="22,18">
+            <StackPanel>
+                <TextBlock Text="{Binding [LoaderPickTitle], Source={x:Static services:Loc.Instance}}"
+                           Style="{StaticResource HeadlineText}"/>
+                <TextBlock Text="{Binding [LoaderPickDesc], Source={x:Static services:Loc.Instance}}"
+                           Style="{StaticResource CaptionText}" TextWrapping="Wrap" Margin="0,4,0,12"/>
+                <RadioButton x:Name="LoaderVanilla" GroupName="loaders" IsChecked="True"
+                             Margin="0,4" Content="{Binding [LoaderVanilla], Source={x:Static services:Loc.Instance}}"/>
+                <RadioButton x:Name="LoaderFabric" GroupName="loaders" Margin="0,4"
+                             Content="Fabric"/>
+                <RadioButton x:Name="LoaderForge" GroupName="loaders" Margin="0,4"
+                             Content="Forge"/>
+                <RadioButton x:Name="LoaderNeoForge" GroupName="loaders" Margin="0,4"
+                             Content="NeoForge"/>
+                <RadioButton x:Name="LoaderQuilt" GroupName="loaders" Margin="0,4"
+                             Content="Quilt"/>
+                <RadioButton x:Name="LoaderOptiFine" GroupName="loaders" Margin="0,4" IsEnabled="False"
+                             Content="{Binding [LoaderOptiFine], Source={x:Static services:Loc.Instance}}"/>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
+                    <Button Style="{StaticResource TextButton}" Padding="14,8" Click="CancelLoaderOverlay_Click"
+                            Content="{Binding [Cancel], Source={x:Static services:Loc.Instance}}"/>
+                    <Button Style="{StaticResource PrimaryButton}" Padding="18,9" Margin="8,0,0,0"
+                            Click="ConfirmLoader_Click"
+                            Content="{Binding [Install], Source={x:Static services:Loc.Instance}}"/>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </Grid>
+    </Grid>
+</UserControl>

@@ -1,0 +1,173 @@
+<UserControl x:Class="ACL.Views.ModsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:services="clr-namespace:ACL.Services"
+             Background="Transparent">
+    <Grid Margin="24,4,24,6">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Grid Margin="2,0,0,14">
+            <StackPanel>
+                <TextBlock x:Name="PageTitle" Text="{Binding [ModsTitle], Source={x:Static services:Loc.Instance}}"
+                           Style="{StaticResource DisplayText}"/>
+                <TextBlock x:Name="PageSubtitle" Text="{Binding [ModsSubtitle], Source={x:Static services:Loc.Instance}}"
+                           Style="{StaticResource SubtitleText}" Margin="0,2,0,0"/>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                <Button Style="{StaticResource IconButton}" Click="Refresh_Click"
+                        ToolTip="{Binding [Refresh], Source={x:Static services:Loc.Instance}}">
+                    <TextBlock Text="&#xE72C;" FontFamily="{StaticResource IconFont}" FontSize="15"/>
+                </Button>
+                <Button Style="{StaticResource TonalButton}" Padding="13,9" Margin="6,0,0,0"
+                        Click="OpenFolder_Click">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE838;" FontFamily="{StaticResource IconFont}" FontSize="12"
+                                   VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding [OpenFolder], Source={x:Static services:Loc.Instance}}"
+                                   FontSize="12" Margin="6,0,0,0"/>
+                    </StackPanel>
+                </Button>
+                <Button Style="{StaticResource PrimaryButton}" Padding="15,9" Margin="6,0,0,0"
+                        Click="Import_Click">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE710;" FontFamily="{StaticResource IconFont}" FontSize="12"
+                                   VerticalAlignment="Center"/>
+                        <TextBlock x:Name="ImportButtonText" Text="{Binding [ModImport], Source={x:Static services:Loc.Instance}}"
+                                   FontSize="12" Margin="6,0,0,0"/>
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </Grid>
+
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,10">
+            <RadioButton x:Name="TabMods" GroupName="modmode" IsChecked="True"
+                         Style="{StaticResource SegmentedRadio}" Padding="16,7"
+                         Content="{Binding [NavMods], Source={x:Static services:Loc.Instance}}"
+                         Checked="Mode_Checked"/>
+            <RadioButton x:Name="TabResourcePacks" GroupName="modmode"
+                         Style="{StaticResource SegmentedRadio}" Padding="16,7"
+                         Content="{Binding [TabResourcePacks], Source={x:Static services:Loc.Instance}}"
+                         Checked="Mode_Checked"/>
+        </StackPanel>
+
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="230"/>
+                <ColumnDefinition Width="14"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Version list -->
+            <ListBox x:Name="VersionList" Grid.Column="0" Background="Transparent" BorderThickness="0"
+                     ItemContainerStyle="{StaticResource M3ListItem}"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                     SelectionChanged="VersionList_SelectionChanged">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel Margin="2,2">
+                            <TextBlock Text="{Binding Id}" FontSize="13.5" FontWeight="SemiBold"
+                                       TextTrimming="CharacterEllipsis"/>
+                            <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                <TextBlock Text="{Binding TypeText}" FontSize="9.5"
+                                           Foreground="{DynamicResource OnSurfaceVariantBrush}"/>
+                                <TextBlock Text="{Binding ModifiedText}" FontSize="9"
+                                           Foreground="{DynamicResource OnSurfaceVariantBrush}"
+                                           Margin="8,0,0,0"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+            <StackPanel x:Name="VersionEmpty" Visibility="Collapsed" Grid.Column="0"
+                        VerticalAlignment="Center" HorizontalAlignment="Center">
+                <TextBlock Text="&#xE8F1;" FontFamily="{StaticResource IconFont}" FontSize="32"
+                           Foreground="{DynamicResource OutlineBrush}" HorizontalAlignment="Center"/>
+                <TextBlock Text="{Binding [ScanEmpty], Source={x:Static services:Loc.Instance}}"
+                           Style="{StaticResource CaptionText}" TextWrapping="Wrap"
+                           TextAlignment="Center" Margin="10,8,10,0"/>
+            </StackPanel>
+
+            <!-- Mods panel -->
+            <Border Grid.Column="2" Style="{StaticResource M3Card}" Padding="16,14">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <Grid Margin="2,0,0,10">
+                        <StackPanel>
+                            <TextBlock x:Name="ModsDirText" FontSize="9.5"
+                                       FontFamily="{StaticResource MonoFont}"
+                                       Foreground="{DynamicResource OnSurfaceVariantBrush}"
+                                       TextTrimming="CharacterEllipsis" Text="—"/>
+                            <TextBlock x:Name="ModsHintText" Style="{StaticResource CaptionText}"
+                                       FontSize="9.5" Foreground="{DynamicResource WarningBrush}"
+                                       Margin="0,3,0,0" Visibility="Collapsed"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <Button x:Name="ToggleButton" Style="{StaticResource TonalButton}"
+                                    Padding="13,7" Click="Toggle_Click" IsEnabled="False">
+                                <TextBlock x:Name="ToggleButtonText" FontSize="11" Text="禁用"/>
+                            </Button>
+                            <Button x:Name="DeleteButton" Style="{StaticResource TonalButton}"
+                                    Padding="13,7" Margin="6,0,0,0" Click="Delete_Click" IsEnabled="False">
+                                <TextBlock Text="{Binding [ModDelete], Source={x:Static services:Loc.Instance}}"
+                                           FontSize="11"/>
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+
+                    <ListBox x:Name="ModList" Grid.Row="1" Background="Transparent" BorderThickness="0"
+                             ItemContainerStyle="{StaticResource M3ListItem}"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                             SelectionChanged="ModList_SelectionChanged">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="38"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Border Width="36" Height="36" CornerRadius="12"
+                                            Background="{DynamicResource TertiaryContainerBrush}">
+                                        <TextBlock Text="&#xE7B8;" FontFamily="{StaticResource IconFont}"
+                                                   FontSize="15"
+                                                   Foreground="{DynamicResource OnTertiaryContainerBrush}"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <StackPanel Grid.Column="1" Margin="10,0,8,0" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="SemiBold"
+                                                   TextTrimming="CharacterEllipsis" MaxWidth="300"/>
+                                        <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                            <Border CornerRadius="6" Padding="6,2"
+                                                    Background="{DynamicResource SurfaceContainerHighestBrush}">
+                                                <TextBlock Text="{Binding StatusText}" FontSize="9"
+                                                           Foreground="{DynamicResource OnSurfaceVariantBrush}"/>
+                                            </Border>
+                                            <TextBlock Text="{Binding SizeText}" FontSize="9.5"
+                                                       Foreground="{DynamicResource OnSurfaceVariantBrush}"
+                                                       Margin="8,0,0,0" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+                    <TextBlock x:Name="RightEmpty" Grid.Row="1" Text="{Binding [ModsSelectVersion], Source={x:Static services:Loc.Instance}}"
+                               Style="{StaticResource CaptionText}" HorizontalAlignment="Center"
+                               VerticalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center"/>
+                    <TextBlock x:Name="ModsEmpty" Grid.Row="1" Visibility="Collapsed"
+                               Text="{Binding [ModsEmpty], Source={x:Static services:Loc.Instance}}"
+                               Style="{StaticResource CaptionText}" HorizontalAlignment="Center"
+                               VerticalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center"/>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>
