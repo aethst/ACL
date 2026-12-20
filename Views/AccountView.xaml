@@ -1,4 +1,4 @@
-﻿<UserControl x:Class="ACL.Views.AccountView"
+<UserControl x:Class="ACL.Views.AccountView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:services="clr-namespace:ACL.Services"
@@ -19,12 +19,12 @@
                 </StackPanel>
                 <Button Style="{StaticResource PrimaryButton}" HorizontalAlignment="Right" VerticalAlignment="Center"
                         Padding="18,9" Click="AddAccount_Click">
-                    <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="&#xE710;" FontFamily="{StaticResource IconFont}" FontSize="13"
-                                   VerticalAlignment="Center"/>
-                        <TextBlock Text="{Binding [AddAccount], Source={x:Static services:Loc.Instance}}"
-                                   FontSize="12" Margin="7,0,0,0"/>
-                    </StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE710;" FontFamily="{StaticResource IconFont}" FontSize="13"
+                                       VerticalAlignment="Center" Foreground="{DynamicResource OnPrimaryBrush}"/>
+                            <TextBlock Text="{Binding [AddAccount], Source={x:Static services:Loc.Instance}}"
+                                       FontSize="12" Margin="7,0,0,0" Foreground="{DynamicResource OnPrimaryBrush}"/>
+                        </StackPanel>
                 </Button>
             </Grid>
 

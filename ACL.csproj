@@ -9,7 +9,7 @@
     <RootNamespace>ACL</RootNamespace>
     <AssemblyName>ACL</AssemblyName>
     <ApplicationIcon>Assets\acl.ico</ApplicationIcon>
-    <Version>1.0.0</Version>
+    <Version>1.1.0</Version>
     <Authors>ACL</Authors>
     <Product>ACL Minecraft Launcher</Product>
     <Description>A Material You Minecraft launcher for Windows</Description>

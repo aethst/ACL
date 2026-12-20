@@ -13,7 +13,7 @@ public sealed class Loc : INotifyPropertyChanged
     {
         ["AppName"] = ("ACL", "ACL"),
         ["AppTagline"] = ("Minecraft 启动器", "Minecraft Launcher"),
-        ["AppVersion"] = ("版本 1.0.0", "Version 1.0.0"),
+        ["AppVersion"] = ("版本 1.1.0", "Version 1.1.0"),
         ["NavVersions"] = ("版本", "Versions"),
         ["NavDownload"] = ("下载", "Download"),
         ["NavSettings"] = ("设置", "Settings"),
