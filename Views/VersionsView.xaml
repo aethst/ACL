@@ -235,12 +235,13 @@
                                     <TextBlock Text="{Binding [InstallQuilt], Source={x:Static services:Loc.Instance}}"
                                                FontSize="11"/>
                                 </Button>
-                                <Button x:Name="DeleteVersionButton" Style="{StaticResource TonalButton}"
-                                        Padding="12,7" Margin="6,0,0,0" Click="DeleteVersion_Click">
-                                    <TextBlock Text="{Binding [DeleteVersion], Source={x:Static services:Loc.Instance}}"
-                                               FontSize="11"/>
-                                </Button>
                             </WrapPanel>
+                            <Button x:Name="DeleteVersionButton" Style="{StaticResource TextButton}"
+                                    HorizontalAlignment="Right" Margin="0,4,0,0" Padding="8,4"
+                                    Click="DeleteVersion_Click">
+                                <TextBlock Text="{Binding [DeleteVersion], Source={x:Static services:Loc.Instance}}"
+                                           FontSize="10" Foreground="{DynamicResource ErrorBrush}"/>
+                            </Button>
 
                             <Button x:Name="LaunchButton" Style="{StaticResource PrimaryButton}" Margin="0,12,0,0"
                                     Padding="18,10" Click="Launch_Click">
