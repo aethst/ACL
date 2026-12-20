@@ -22,6 +22,8 @@ public sealed class LauncherConfig
     public string DownloadSource { get; set; } = "bmclapi";
     /// <summary>HMCL-style version isolation: mods/saves/config live under versions/&lt;id&gt;.</summary>
     public bool VersionIsolation { get; set; }
+    /// <summary>First-run welcome wizard has been shown.</summary>
+    public bool WelcomeShown { get; set; }
 
     // ---- Accounts ----
     public List<Account> Accounts { get; set; } = new();

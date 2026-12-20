@@ -13,6 +13,7 @@ public partial class VersionsView : UserControl
     private bool _suppressMemory = true;
     private bool _launching;
     private string? _pendingSelectId;
+    private readonly List<Process> _games = new();
     private bool _loadedOnce;
 
     public VersionsView()
@@ -182,6 +183,7 @@ public partial class VersionsView : UserControl
                 JavaCompat = ConfigService.Config.JavaCompat,
             };
             var process = await LaunchService.LaunchAsync(request, LogService.Log);
+            _games.Add(process);
             ConfigService.Config.LastVersion = _selected.Id;
             ConfigService.Save();
             LogService.Ok($"Minecraft 已启动，PID {process.Id}");
@@ -194,6 +196,7 @@ public partial class VersionsView : UserControl
                 LogService.Log($"{Loc.Instance["GameExited"]} {process.ExitCode}");
                 Dispatcher.BeginInvoke(() =>
                 {
+                    _games.Remove(process);
                     LaunchStatus.Text = $"{Loc.Instance["GameExited"]} {process.ExitCode}";
                 });
             };
@@ -210,6 +213,29 @@ public partial class VersionsView : UserControl
             LaunchButton.IsEnabled = true;
             LaunchText.Text = Loc.Instance["Launch"];
         }
+    }
+
+    private void KillGame_Click(object sender, RoutedEventArgs e)
+    {
+        var killed = 0;
+        foreach (var p in _games.ToList())
+        {
+            try
+            {
+                if (!p.HasExited)
+                {
+                    p.Kill(true);
+                    killed++;
+                }
+            }
+            catch (Exception ex)
+            {
+                LogService.Warn($"结束游戏进程失败: {ex.Message}");
+            }
+        }
+        _games.Clear();
+        LaunchStatus.Text = $"{Loc.Instance["GameExited"]} · {killed}";
+        (Window.GetWindow(this) as MainWindow)?.ShowSnack($"{Loc.Instance["KillGame"]} ({killed})");
     }
 
     private async Task<JavaInfo?> ResolveJavaAsync()

@@ -252,6 +252,9 @@
                                                Margin="8,0,0,0" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </Button>
+                            <Button x:Name="KillGameButton" Style="{StaticResource TonalButton}" Margin="0,6,0,0"
+                                    Padding="14,8" Click="KillGame_Click"
+                                    Content="{Binding [KillGame], Source={x:Static services:Loc.Instance}}"/>
                             <TextBlock x:Name="LaunchStatus" Text="{Binding [LaunchReady], Source={x:Static services:Loc.Instance}}"
                                        Style="{StaticResource CaptionText}" TextAlignment="Center"
                                        Margin="0,5,0,0"/>

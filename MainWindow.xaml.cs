@@ -32,7 +32,7 @@ public partial class MainWindow : Window
             WindowBorder.CornerRadius = WindowState == WindowState.Maximized ? new CornerRadius(0) : new CornerRadius(14);
     }
 
-    private void MainWindow_Loaded(object sender, RoutedEventArgs e)
+    private async void MainWindow_Loaded(object sender, RoutedEventArgs e)
     {
         _ready = true;
         UpdateAccount();
@@ -45,6 +45,26 @@ public partial class MainWindow : Window
         Navigate(page, false);
         DownloadPage.InstallCompleted += (_, _) => VersionsPage.Reload();
         LogService.Log("界面已就绪");
+        var isScreenshot = Environment.GetCommandLineArgs()
+            .Any(a => a.Equals("--screenshot", StringComparison.OrdinalIgnoreCase));
+        if (!ConfigService.Config.WelcomeShown && !isScreenshot)
+        {
+            ConfigService.Config.WelcomeShown = true;
+            ConfigService.Save();
+            var welcome = new WelcomeWindow { Owner = this };
+            if (welcome.ShowDialog() == true)
+            {
+                if (!string.IsNullOrEmpty(welcome.AccountDialog))
+                {
+                    Navigate("accounts", false);
+                    await AccountPage.PrepareForScreenshotAsync(welcome.AccountDialog);
+                }
+                else if (welcome.RedirectPage == "download")
+                {
+                    Navigate("download", false);
+                }
+            }
+        }
     }
 
     private void OnConfigChanged()
